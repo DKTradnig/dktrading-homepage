@@ -1,0 +1,49 @@
+name: Decode images
+on:
+  push:
+    paths:
+      - 'set03-stage.zip'
+      - '.github/workflows/decode-images.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip stage and decode b64 images
+        run: |
+          set -euo pipefail
+          rm -rf _stage_extract
+          mkdir -p _stage_extract images
+          unzip -o set03-stage.zip -d _stage_extract
+          find _stage_extract -type f | sort
+          count=0
+          while IFS= read -r -d '' f; do
+            base="$(basename "$f" .b64)"
+            case "$base" in
+              *.jpg|*.jpeg|*.png|*.webp|*.gif) out="images/$base" ;;
+              *) out="images/$base.jpg" ;;
+            esac
+            base64 -di "$f" > "$out"
+            test -s "$out"
+            count=$((count+1))
+          done < <(find _stage_extract -type f -name '*.b64' -print0)
+          echo "decoded=$count"
+          test "$count" -eq 52
+          ls -la images
+      - name: Commit decoded images and clean up stage
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf _stage_extract
+          git rm -f --ignore-unmatch set03-stage.zip .github/workflows/decode-images.yml
+          git add images
+          git status --short
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Decode set03 SUNWELL images"
+            git push
+          fi
