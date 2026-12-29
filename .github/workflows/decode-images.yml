@@ -1,0 +1,30 @@
+name: decode-images
+on:
+  push:
+    paths:
+      - '.github/workflows/decode-images.yml'
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode staged base64 files
+        run: |
+          set -e
+          count=$(ls _b64/*.b64 | wc -l)
+          echo "staged: $count"
+          test "$count" -eq 22
+          for f in _b64/*.b64; do
+            out=$(basename "$f" .b64)
+            mkdir -p "$(dirname "$out")"
+            base64 -d "$f" > "$out"
+            echo "decoded $out $(stat -c%s "$out") bytes"
+          done
+          git rm -r --quiet _b64 .github/workflows/decode-images.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Decode staged homepage images and videos"
+          git push
