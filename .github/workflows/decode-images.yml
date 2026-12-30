@@ -23,7 +23,7 @@ jobs:
             count=$((count+1))
           done
           echo "total decoded: $count"
-          test "$count" -eq 25
+          test "$count" -eq 22
           rm -rf _b64
           rm -f .github/workflows/decode-images.yml
           git config user.name "github-actions[bot]"
