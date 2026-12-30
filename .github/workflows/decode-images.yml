@@ -1,0 +1,39 @@
+name: Decode base64 images
+
+on:
+  push:
+    paths:
+      - ".github/workflows/decode-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode base64 files
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' f; do
+            rel="${f#_b64/}"
+            out="${rel%.b64}"
+            mkdir -p "$(dirname "$out")"
+            base64 -d "$f" > "$out"
+            test -s "$out"
+            count=$((count + 1))
+          done < <(find _b64 -type f -name '*.b64' -print0)
+          echo "Decoded $count files"
+          test "$count" -eq 22
+          rm -rf _b64
+          rm -f .github/workflows/decode-images.yml
+      - name: Commit decoded files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A images videos _b64 .github
+          git commit -m "Decode base64 images and videos (22 files)"
+          git push
