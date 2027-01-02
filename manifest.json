@@ -1,0 +1,32 @@
+{
+  "name": "DK | 디케이",
+  "short_name": "DK",
+  "description": "일본 원단, 아는 만큼 빠르고 아는 만큼 저렴합니다.",
+  "lang": "ko",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "images/01-7326-fabric.jpg",
+      "sizes": "1080x1080",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "images/01-7326-fabric.jpg",
+      "sizes": "1080x1080",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
+}

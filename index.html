@@ -3,7 +3,7 @@
 <title>DK | 디케이 — 일본 원단 수입 에이전트 | 일본원단 · 수입원단</title>
 <meta name="description" content="DK는 1999년부터 일본 원단을 수입해 온 원단 에이전트입니다. 일본 각지의 생산처와 직접 거래하며 품번 재고 확인, 단가, 샘플, 발주와 출하까지 한 번에 도와드립니다.">
 <meta name="keywords" content="일본원단, 수입원단, 일본 원단 수입업체, 일본 원단 에이전시, 일본 데님, 일본 트위드, 일본 코튼, 일본 울, 원단 샘플, 원단 스와치">
-<link rel="canonical" href="https://www.dktrading.kr/">
+<link rel="canonical" href="https://www.dktrading.kr/"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="DK"><link rel="apple-touch-icon" href="images/01-7326-fabric.jpg"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DK | 디케이 — 일본 원단 수입 에이전트">
 <meta property="og:description" content="1999년부터 일본 원단을 수입해 온 원단 에이전트. 품번 재고 확인, 단가, 샘플, 발주와 출하까지 한 번에 도와드립니다.">
@@ -437,4 +437,19 @@ function selColorChip(el,hex){document.querySelectorAll('.colors button').forEac
 async function tintedGarment(){if(!selColor)return currentGarment;const img=new Image();img.crossOrigin='anonymous';await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='images/'+garmentFile();});const scale=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);const n=parseInt(selColor.slice(1),16),tr=n>>16&255,tg=n>>8&255,tb=n&255;for(let i=0;i<d.data.length;i+=4){const r=d.data[i],g=d.data[i+1],b=d.data[i+2];const lum=(0.299*r+0.587*g+0.114*b)/255;const sat=Math.max(r,g,b)-Math.min(r,g,b);if(lum>0.95&&sat<18)continue;const f=0.30+0.85*lum;d.data[i]=Math.min(255,tr*f);d.data[i+1]=Math.min(255,tg*f);d.data[i+2]=Math.min(255,tb*f);}x.putImageData(d,0,0);return c.toDataURL('image/jpeg',0.9);}
 let selModelSrc='';function selModel(el){document.querySelectorAll('.models img').forEach(i=>i.classList.remove('sel'));el.classList.add('sel');selModelSrc=el.src;}async function runTryOn(){const st=document.getElementById('tryon-status');if(!selModelSrc){st.textContent='모델을 먼저 선택해 주세요.';return;}st.textContent='만드는 중입니다. 잠시만 기다려 주세요.';const blob=await(await fetch(selModelSrc)).blob();const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});try{let res=await fetch(TRYON_API+'/tryon',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_image:data,garment_image:await tintedGarment(),category:(selStyleName==='jacket'||selStyleName==='jumper')?'one-pieces':'auto'})});let j=await res.json();if(!res.ok)throw new Error(j.error||'실패했습니다.');for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,3000));res=await fetch(TRYON_API+'/status?id='+encodeURIComponent(j.id));j=await res.json();if(j.status==='completed'){const img=document.getElementById('tryon-result');img.src=j.output[0];img.style.display='block';st.textContent='완성됐습니다.';return;}if(j.status==='failed')throw new Error('생성에 실패했습니다. 다른 사진으로 다시 시도해 주세요.');}throw new Error('시간이 오래 걸리고 있습니다. 잠시 후 다시 시도해 주세요.');}catch(e){st.textContent=e.message;}}
 function recommend(el){document.querySelectorAll('#ai-recommendation .styles button').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');const k=el.dataset.k;const cards=[...document.querySelectorAll('#collection .card')];const hit=cards.filter(c=>c.textContent.includes(k)||(k==='셔츠'&&/옥스포드|트로피컬|쉬폰|포플린|Poplin/.test(c.textContent))||(k==='코튼'&&c.textContent.includes('Cotton'))||(k==='울'&&c.textContent.includes('Wool')));document.getElementById('rec-grid').innerHTML=(hit.length?hit:cards.slice(0,4)).slice(0,8).map(c=>c.outerHTML).join('');}
+</script><div id="pwa-install" style="display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:50;background:#111;color:#fff;border-radius:16px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.25);align-items:center;gap:12px">
+<div style="flex:1"><strong style="display:block;font-size:15px">DK 앱으로 설치하기</strong><span id="pwa-install-text" style="font-size:13px;color:#ccc">홈 화면에 추가하면 앱처럼 열립니다.</span></div>
+<button id="pwa-install-btn" style="background:#fff;color:#111;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer">설치</button>
+<button id="pwa-install-close" aria-label="닫기" style="background:transparent;color:#fff;border:0;font-size:20px;cursor:pointer">×</button></div>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+(function(){var box=document.getElementById('pwa-install'),btn=document.getElementById('pwa-install-btn'),txt=document.getElementById('pwa-install-text'),deferred=null;
+var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+if(standalone||localStorage.getItem('dk-pwa-dismissed'))return;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='flex';});
+var ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+if(ios){txt.textContent='공유 버튼 → 홈 화면에 추가를 눌러주세요.';btn.style.display='none';box.style.display='flex';}
+btn.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';deferred=null;});};
+document.getElementById('pwa-install-close').onclick=function(){box.style.display='none';localStorage.setItem('dk-pwa-dismissed','1');};
+})();
 </script></body></html>
